@@ -1,0 +1,9 @@
+{
+  "meta": {
+    "version": "1.0.0",
+    "description": "個人覆寫詞典範本（請複製為 dict/custom.json 使用，優先權高於 zh-TW.json）"
+  },
+  "menu": {},
+  "exact": {},
+  "patterns": []
+}

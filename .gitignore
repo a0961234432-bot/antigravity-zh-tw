@@ -1,0 +1,18 @@
+# Local runtime state & machine-specific backups
+state.json
+shortcut_backup.json
+launcher.log
+launcher.log.*
+*.orig.bak
+
+# Local user config, overrides, and telemetry captures
+dict/config.json
+dict/custom.json
+dict/missing.json
+dict/todo.json
+
+# Python / OS artifacts
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db

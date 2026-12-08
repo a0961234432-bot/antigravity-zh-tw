@@ -1,0 +1,7 @@
+{
+  "enabled": true,
+  "collectMissing": false,
+  "dictPath": "zh-TW.json",
+  "customDictPath": "custom.json",
+  "missingPath": "missing.json"
+}
