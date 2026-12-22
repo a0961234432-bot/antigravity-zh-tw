@@ -259,6 +259,55 @@ class TestAsarAndPatcher(unittest.TestCase):
         self.assertTrue(patcher._is_target_antigravity_shortcut({"TargetPath": "pythonw.exe", "Arguments": f'"{launcher}"'}, launcher))
         self.assertFalse(patcher._is_target_antigravity_shortcut({"TargetPath": r"C:\Apps\Antigravity IDE\Antigravity IDE.exe", "Arguments": ""}, launcher))
 
+    def test_zh_tw_dict_no_duplicates_and_term_guards(self) -> None:
+        dict_path = PROJECT_DIR / "dict" / "zh-TW.json"
+        raw_bytes = dict_path.read_bytes()
+        self.assertFalse(raw_bytes.startswith(b"\xef\xbb\xbf"), "zh-TW.json must be UTF-8 without BOM")
+
+        duplicates: list[str] = []
+
+        def reject_dup_pairs(pairs: list[tuple[str, object]]) -> dict[str, object]:
+            out: dict[str, object] = {}
+            for k, v in pairs:
+                if k in out:
+                    duplicates.append(k)
+                out[k] = v
+            return out
+
+        data = json.loads(raw_bytes.decode("utf-8"), object_pairs_hook=reject_dup_pairs)
+        self.assertEqual(duplicates, [], f"Duplicate JSON keys found: {duplicates}")
+
+        exact = data["exact"]
+        js_fragment_re = re.compile(r"(?:\)\)\s*return\b|;\s*return\b|^return\s+|createElement\(|\$\{|__EXTERNAL_LINK_SCHEME__|;\s*var\s+)")
+        model_key_re = re.compile(r"^(?:Gemini\s+\d|Gemini\s+Flash\s+Next|Claude\s+(?:Opus|Sonnet|Haiku|\d)|GPT-\d)", re.I)
+        for k in exact:
+            self.assertIsNone(js_fragment_re.search(k), f"Code/placeholder fragment leaked into exact: {k}")
+            self.assertIsNone(model_key_re.match(k), f"Model name leaked into exact: {k}")
+
+        # Verify preserved engineering terms & newly added AGY 2.0 UI strings
+        self.assertEqual(exact["MCP Tools"], "MCP 工具")
+        self.assertEqual(exact["Open Diff"], "開啟 Diff")
+        self.assertEqual(exact["Open URL"], "開啟 URL")
+        self.assertEqual(exact["Open extracted DOM in editor"], "在編輯器中開啟擷取的 DOM")
+        self.assertEqual(exact["Use enterprise SSO"], "使用企業 SSO")
+        self.assertEqual(exact["WIF Config"], "WIF 設定")
+        self.assertEqual(exact["Extension (VS Code)"], "擴充功能（VS Code）")
+        self.assertEqual(exact["Google3 projects are being deprecated. Select a CitC workspace instead."], "Google3 專案即將淘汰，請改為選擇 CitC Workspace。")
+        self.assertEqual(exact["You can close this tab and return to your IDE."], "您可以關閉此分頁並返回 IDE。")
+        self.assertEqual(exact["Artifact Viewer"], "Artifact 檢視器")
+        self.assertEqual(exact["Subagent Conversation"], "Subagent 對話")
+
+        matcher = dict_tool.load_merged_matcher(dict_path)
+        for sample in (
+            "12m ago",
+            "Load older messages, showing 50 of 95",
+            "No more older messages, showing 15 of 15",
+            "Branch, current: master",
+            "Plugin: modern-web-guidance-plugin",
+            "Zoom 100%, reset to fit",
+        ):
+            self.assertTrue(dict_tool.is_covered(sample, matcher), f"Pattern should cover {sample!r}")
+
 
 if __name__ == "__main__":
     unittest.main()
