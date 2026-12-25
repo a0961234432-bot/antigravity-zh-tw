@@ -1,3 +1,7 @@
+> [!CAUTION]
+> **RETIRED / ARCHIVED (2026-12-25)**
+> Antigravity 官方中文介面已上線，本專案已正式退役並停止維護，僅保留歷史參考。既有使用者請先從系統匣完全關閉 Antigravity，再執行 `restore.bat` 即可還原原廠 `app.asar` 與系統捷徑；若同時使用視覺擴充，**[`antigravity-aurora-fx`](../antigravity-aurora-fx/README.md)** 現已改由獨立 `launcher.pyw` 接手並支援自動清除舊版 `zh-TW` 補丁。
+
 # Antigravity 2.0 繁體中文化工具 (`antigravity-zh-tw`)
 
 > **English Summary**: An unofficial, zero-dependency Traditional Chinese (`zh-TW`, Taiwan phrasing) localization toolkit and auto-repatching smart launcher for the **Antigravity 2.0 Desktop App** on Windows. Preserves core English developer terms (`MCP`, `Skill`, `Subagent`, `Terminal`, `Sandbox`, `Artifact`, etc.), supports dual-layer dictionary overrides (`zh-TW.json` + `custom.json`), live `fs.watch` hot-reload, React-safe DOM translation with strict code/file-tree guards, and one-click rollback.
